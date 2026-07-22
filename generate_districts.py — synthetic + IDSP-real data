@@ -1,0 +1,51 @@
+# ============================================================
+# generate_districts.py
+# Produces districts.json that the Vercel app reads.
+# Run locally or on Colab, then copy districts.json into the app.
+# ============================================================
+# TWO MODES:
+#   MODE = "synthetic"  -> works now, no data needed (for demo/deploy today)
+#   MODE = "real"       -> reads your IDSP-derived CSV (your poster result)
+#
+# HONEST NOTE: There is NO live IDSP API. "Using IDSP data" means you
+# download IDSP/IHIP weekly outbreak reports, parse them into a CSV once,
+# and point this script at that CSV. The app then reads the JSON it makes.
+# ============================================================
+
+import json
+import numpy as np
+
+MODE = "synthetic"          # change to "real" once you have the CSV
+OUT  = "districts.json"
+
+def synthetic():
+    rng = np.random.default_rng(7)
+    seed = [
+        ("w42","Ward 42, Palakkarai", 82, 6, ["high vector index","stagnant water","cases rising"], "Source reduction + larvicide"),
+        ("w38","Ward 38, Beema Nagar", 74, 5, ["high vector index","near open drain"], "Inspect + larvicide"),
+        ("w51","Ward 51, Woraiyur",    48, 2, ["1 breeding site","watch"], "Monitor weekly"),
+        ("w29","Ward 29, K.K. Nagar",  21, 0, ["clear"], "Routine checks"),
+    ]
+    return [dict(id=i, vi=vi, cases=c, drivers=d, action=a, done=False)
+            for (i,_,vi,c,d,a) in seed]
+
+def real(csv_path="idsp_districts.csv"):
+    # Expected columns: id, cases, vector_index (optional), drivers (optional)
+    # Minimal version: rank districts by cases, derive a simple risk.
+    import csv
+    rows = []
+    with open(csv_path) as f:
+        for r in csv.DictReader(f):
+            cases = int(float(r["cases"]))
+            vi = int(float(r.get("vector_index", cases)))   # fallback if no trap data yet
+            drivers = [d for d in (r.get("drivers","").split("|")) if d]
+            rows.append(dict(id=r["id"], vi=vi, cases=cases,
+                             drivers=drivers or ["from IDSP data"],
+                             action="Review", done=False))
+    return rows
+
+data = synthetic() if MODE == "synthetic" else real()
+with open(OUT, "w") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+print(f"Wrote {OUT} with {len(data)} districts (MODE={MODE}).")
+print("Copy this file into the app's public/ folder and redeploy.")

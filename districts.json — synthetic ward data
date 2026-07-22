@@ -1,0 +1,6 @@
+[
+  {"id":"w42","vi":82,"cases":6,"drivers":["high vector index","stagnant water","cases rising"],"action":"Source reduction + larvicide","done":false},
+  {"id":"w38","vi":74,"cases":5,"drivers":["high vector index","near open drain"],"action":"Inspect + larvicide","done":false},
+  {"id":"w51","vi":48,"cases":2,"drivers":["1 breeding site","watch"],"action":"Monitor weekly","done":false},
+  {"id":"w29","vi":21,"cases":0,"drivers":["clear"],"action":"Routine checks","done":false}
+]
