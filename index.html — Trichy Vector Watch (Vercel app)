@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Trichy Vector Watch</title>
+<style>
+  :root{--bg:#f5f6f4;--card:#fff;--line:#e2e5e1;--ink:#1a1a1a;--mut:#5f5f5a;--acc:#185fa5;--danger:#a32d2d;--dangerbg:#fcebeb;--warn:#854f0b;--warnbg:#faeeda;--ok:#3b6d11;--okbg:#eaf3de}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,'Noto Sans Tamil',sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:430px;margin:0 auto;min-height:100vh;background:var(--card)}
+  header{padding:14px 16px;border-bottom:.5px solid var(--line);position:sticky;top:0;background:var(--card);z-index:5}
+  .row{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+  .lang{border:.5px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px;cursor:pointer;background:none}
+  .sub{color:var(--mut);font-size:13px;margin-top:6px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px 4px}
+  .stat{background:var(--bg);border-radius:10px;padding:10px}
+  .stat b{font-size:22px;font-weight:600;display:block}
+  .stat span{font-size:12px;color:var(--mut)}
+  .tabs{display:flex;gap:6px;padding:12px 16px 4px}
+  .tab{flex:1;text-align:center;padding:8px 0;font-size:13px;border-radius:8px;cursor:pointer;color:var(--mut);border:none;background:none}
+  .tab.on{background:var(--bg);color:var(--ink);font-weight:600}
+  .list{padding:6px 16px;display:flex;flex-direction:column;gap:8px}
+  .wc{border:.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+  .pill{font-size:12px;border-radius:20px;padding:3px 10px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{background:var(--bg);border-radius:6px;padding:3px 8px;font-size:12px;color:var(--mut)}
+  .act{width:100%;margin-top:10px;padding:9px;border:.5px solid var(--line);border-radius:8px;background:none;font-size:13px;cursor:pointer}
+  .flag{margin:10px 16px;border:.5px solid #f0c0c0;border-radius:12px;padding:12px;background:var(--dangerbg)}
+  .flag b{color:var(--danger);font-size:13px}
+  .flag p{color:var(--danger);font-size:12px;margin-top:4px}
+  .log{padding:14px 16px 24px;border-top:.5px solid var(--line);margin-top:8px}
+  .log h3{font-size:13px;margin-bottom:8px}
+  select,.add{width:100%;padding:10px;border-radius:8px;font-size:14px;margin-bottom:8px;font-family:inherit}
+  select{border:.5px solid var(--line);background:#fff}
+  .add{border:none;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+  .msg{font-size:12px;color:var(--ok);min-height:16px}
+  .load{padding:40px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="load">Loading…</div></div>
+
+<script>
+// ---- language strings (EDIT THE TAMIL HERE, then re-check) ----
+var L={
+  en:{brand:"Trichy Vector Watch",zone:"Zone 3 · week 29",cases:"Cases",traps:"Traps",hotspots:"Hotspots",
+      all:"All",high:"High",med:"Medium",low:"Low",vector:"Vector index",caseword:"cases",rec:"Recommended",
+      mark:"Mark actioned",done:"Actioned",flagT:"Water flag · Uyyakondan drain",
+      flagB:"High drug-resistance signal. Prioritise water and sanitation.",
+      logH:"Log an observation",tcase:"Dengue case",tbreed:"Breeding site",add:"Add to this week",
+      loggedCase:"case logged in",loggedBreed:"Breeding site logged in"},
+  ta:{brand:"திருச்சி கொசு கண்காணிப்பு",zone:"மண்டலம் 3 · வாரம் 29",cases:"நோயாளிகள்",traps:"பொறிகள்",hotspots:"அபாய பகுதிகள்",
+      all:"அனைத்தும்",high:"அதிகம்",med:"நடுத்தரம்",low:"குறைவு",vector:"கொசு அளவு",caseword:"நோயாளிகள்",rec:"பரிந்துரை",
+      mark:"நடவடிக்கை முடிந்தது",done:"முடிந்தது",flagT:"நீர் எச்சரிக்கை · உய்யக்கொண்டான் கால்வாய்",
+      flagB:"மருந்து எதிர்ப்பு அதிகம். நீர் மற்றும் சுகாதாரத்திற்கு முன்னுரிமை.",
+      logH:"ஒரு தகவலைப் பதிவு செய்யவும்",tcase:"டெங்கு நோயாளி",tbreed:"கொசு இனப்பெருக்க இடம்",add:"இந்த வாரத்தில் சேர்",
+      loggedCase:"நோயாளி பதிவு செய்யப்பட்டது —",loggedBreed:"இனப்பெருக்க இடம் பதிவு செய்யப்பட்டது —"}
+};
+// ward-name translations (fill Tamil as needed)
+var NAMES={w42:{en:"Ward 42, Palakkarai",ta:"வார்டு 42, பாலக்கரை"},w38:{en:"Ward 38, Beema Nagar",ta:"வார்டு 38, பீமா நகர்"},
+  w51:{en:"Ward 51, Woraiyur",ta:"வார்டு 51, உறையூர்"},w29:{en:"Ward 29, K.K. Nagar",ta:"வார்டு 29, கே.கே. நகர்"}};
+var DRV={"high vector index":{en:"high vector index",ta:"அதிக கொசு அளவு"},"stagnant water":{en:"stagnant water",ta:"தேங்கிய நீர்"},
+  "cases rising":{en:"cases rising",ta:"நோயாளிகள் அதிகரிப்பு"},"near open drain":{en:"near open drain",ta:"திறந்த வடிகால் அருகில்"},
+  "1 breeding site":{en:"1 breeding site",ta:"1 இனப்பெருக்க இடம்"},"watch":{en:"watch",ta:"கண்காணி"},"clear":{en:"clear",ta:"பாதிப்பில்லை"},
+  "breeding site":{en:"breeding site",ta:"இனப்பெருக்க இடம்"}};
+var ACT={"Source reduction + larvicide":{en:"Source reduction + larvicide",ta:"மூல அகற்றல் + லார்வா மருந்து"},
+  "Inspect + larvicide":{en:"Inspect + larvicide",ta:"ஆய்வு + லார்வா மருந்து"},
+  "Monitor weekly":{en:"Monitor weekly",ta:"வாராந்திர கண்காணிப்பு"},"Routine checks":{en:"Routine checks",ta:"வழக்கமான சோதனை"}};
+
+var lang="en", filter="all", open=null, wards=[];
+
+// load ward data: synthetic districts.json shipped in the app.
+// Replace public/districts.json with real IDSP-derived data (same shape).
+fetch("districts.json").then(function(r){return r.json();}).then(function(d){wards=d;render();})
+  .catch(function(){wards=fallback();render();});
+
+function fallback(){return [
+  {id:"w42",vi:82,cases:6,drivers:["high vector index","stagnant water","cases rising"],action:"Source reduction + larvicide",done:false},
+  {id:"w38",vi:74,cases:5,drivers:["high vector index","near open drain"],action:"Inspect + larvicide",done:false},
+  {id:"w51",vi:48,cases:2,drivers:["1 breeding site","watch"],action:"Monitor weekly",done:false},
+  {id:"w29",vi:21,cases:0,drivers:["clear"],action:"Routine checks",done:false}];}
+
+function t(k){return L[lang][k];}
+function nm(id){return (NAMES[id]||{})[lang]||id;}
+function dv(d){return (DRV[d]||{})[lang]||d;}
+function av(a){return (ACT[a]||{})[lang]||a;}
+function score(w){return w.vi + w.cases*3;}
+function risk(w){var s=score(w);return s>=70?"high":s>=40?"med":"low";}
+function rc(r){return r==="high"?["var(--dangerbg)","var(--danger)"]:r==="med"?["var(--warnbg)","var(--warn)"]:["var(--okbg)","var(--ok)"];}
+
+function render(){
+  var cases=wards.reduce(function(a,w){return a+w.cases;},0);
+  var hot=wards.filter(function(w){return risk(w)==="high";}).length;
+  var ranked=wards.slice().sort(function(a,b){return score(b)-score(a);});
+  var shown=filter==="all"?ranked:ranked.filter(function(w){return risk(w)===filter;});
+
+  var h='<header><div class="row"><div class="brand">🦟 '+t("brand")+'</div>'+
+    '<button class="lang" onclick="toggle()">'+(lang==="en"?"தமிழ்":"EN")+'</button></div>'+
+    '<div class="sub">'+t("zone")+'</div></header>';
+
+  h+='<div class="stats">'+
+    stat(cases,t("cases"))+stat(24,t("traps"))+stat(hot,t("hotspots"),"var(--danger)")+'</div>';
+
+  h+='<div class="tabs">'+tab("all",t("all"))+tab("high",t("high"))+tab("med",t("med"))+'</div>';
+
+  h+='<div class="list">';
+  shown.forEach(function(w){
+    var r=risk(w),c=rc(r),rank=ranked.indexOf(w)+1;
+    h+='<div class="wc" onclick="tog(\''+w.id+'\')" style="'+(w.done?"opacity:.55":"")+'">'+
+      '<div class="row"><span style="font-weight:600">'+rank+' · '+nm(w.id)+'</span>'+
+      '<span class="pill" style="background:'+c[0]+';color:'+c[1]+'">'+t(r)+'</span></div>';
+    if(open===w.id){
+      h+='<div class="tags">'+w.drivers.map(function(d){return '<span class="tag">'+dv(d)+'</span>';}).join('')+'</div>'+
+        '<div style="font-size:12px;color:var(--mut);margin-top:8px">'+t("vector")+' '+w.vi+' · '+w.cases+' '+t("caseword")+' · '+t("rec")+': '+av(w.action)+'</div>'+
+        '<button class="act" onclick="event.stopPropagation();mark(\''+w.id+'\')">'+(w.done?t("done")+" ✓":t("mark"))+'</button>';
+    } else {
+      h+='<div class="tags">'+w.drivers.slice(0,2).map(function(d){return '<span class="tag">'+dv(d)+'</span>';}).join('')+'</div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+
+  h+='<div class="flag"><b>⚠ '+t("flagT")+'</b><p>'+t("flagB")+'</p></div>';
+
+  h+='<div class="log"><h3>'+t("logH")+'</h3>'+
+    '<select id="lw">'+wards.map(function(w){return '<option value="'+w.id+'">'+nm(w.id)+'</option>';}).join('')+'</select>'+
+    '<select id="lt"><option value="case">'+t("tcase")+'</option><option value="breed">'+t("tbreed")+'</option></select>'+
+    '<button class="add" onclick="addLog()">'+t("add")+'</button>'+
+    '<div class="msg" id="msg"></div></div>';
+
+  document.getElementById("app").innerHTML=h;
+}
+function stat(v,l,c){return '<div class="stat"><b style="'+(c?"color:"+c:"")+'">'+v+'</b><span>'+l+'</span></div>';}
+function tab(f,l){return '<button class="tab '+(filter===f?"on":"")+'" onclick="setF(\''+f+'\')">'+l+'</button>';}
+function toggle(){lang=lang==="en"?"ta":"en";render();}
+function setF(f){filter=f;render();}
+function tog(id){open=open===id?null:id;render();}
+function mark(id){var w=wards.find(function(x){return x.id===id;});w.done=!w.done;render();}
+function addLog(){
+  var id=document.getElementById("lw").value,ty=document.getElementById("lt").value;
+  var w=wards.find(function(x){return x.id===id;});
+  if(ty==="case"){w.cases+=1;msg("1 "+t("loggedCase")+" "+nm(id));}
+  else{w.drivers.push("breeding site");msg(t("loggedBreed")+" "+nm(id));}
+  open=id;render();
+}
+function msg(m){var e=document.getElementById("msg");if(e){e.textContent=m;setTimeout(function(){if(e)e.textContent="";},2600);}}
+</script>
+</body>
+</html>
