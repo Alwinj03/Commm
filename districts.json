@@ -1,0 +1,14 @@
+{
+  "districts": [
+    {
+      "id": 1,
+      "name": "Example District 1",
+      "description": "Add your districts here"
+    },
+    {
+      "id": 2,
+      "name": "Example District 2",
+      "description": "Edit this file to add more districts"
+    }
+  ]
+}
